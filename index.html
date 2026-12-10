@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>لوبا | LOOPA - منصة الفيديو القصير والبث المباشر</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- System Notification Top Banner Popup -->
+  <div id="systemNotifBanner" class="system-notif-banner hidden" role="alert">
+    <div class="system-notif-content">
+      <span class="system-notif-tag" data-i18n="systemNotifTitle">إشعار النظام - System Notification</span>
+      <p id="systemNotifText"></p>
+    </div>
+    <button id="btnDismissSystemNotif" class="icon-close" title="إغلاق">✕</button>
+  </div>
+
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="top-bar-brand">
+        <button class="logo-btn" id="btnLogoHome" title="LOOPA">
+          <span class="logo-circle-l" aria-hidden="true">L</span>
+          <span class="logo-text">
+            <span data-i18n="brandName">لوبا</span>
+            <span class="logo-accent">LOOPA</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="top-bar-search">
+        <div class="search-box">
+          <input
+            type="text"
+            id="globalSearchInput"
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="ابحث في لوبا عن فيديوهات، حسابات، أو #هاشتاج..."
+            autocomplete="off"
+          />
+          <button id="btnClearSearch" class="search-clear hidden" title="مسح">✕</button>
+          <button id="btnRunSearch" class="search-submit" title="بحث">🔍</button>
+        </div>
+      </div>
+
+      <div class="top-bar-actions">
+        <!-- Quick Language Selector -->
+        <div class="top-lang-wrap">
+          <button id="btnTopLang" class="btn-lang-pill" title="تغيير اللغة">
+            <span>🌐</span>
+            <span id="topLangBadgeText">🇸🇦 AR</span>
+            <span>▾</span>
+          </button>
+          <div id="topLangDropdown" class="lang-dropdown hidden">
+            <div class="lang-dropdown-head">اختر اللغة (كل لغات العالم)</div>
+            <select id="topLanguageSelect" data-language-select class="lang-select-box" size="10"></select>
+          </div>
+        </div>
+
+        <!-- Dark / Light Mode Toggle -->
+        <button id="btnThemeToggle" class="btn-icon-circle" title="الوضع الليلي / الفاتح">🌙</button>
+
+        <button id="btnTopUpload" class="btn-outline-pill" title="رفع أو تسجيل فيديو">
+          <span>＋</span>
+          <span class="hide-sm" data-i18n="uploadVideo">رفع فيديو</span>
+        </button>
+        <button id="btnTopLive" class="btn-live-pill" title="بدء بث مباشر">
+          <span class="live-dot"></span>
+          <span class="hide-sm" data-i18n="goLive">بث مباشر</span>
+        </button>
+        <button id="btnTopSettings" class="btn-icon-circle" title="الإعدادات">⚙️</button>
+        <button id="btnTopAccount" class="account-chip" title="الحساب وتبديل المستخدمين">
+          <img id="topUserAvatar" src="" alt="الصورة الشخصية" class="avatar-sm" />
+          <span id="topUserName" class="hide-sm">حسابي</span>
+          <span class="chevron-down">▾</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Sidebar -->
+      <aside class="sidebar" id="sidebar">
+        <nav class="sidebar-nav">
+          <button class="nav-item active" data-view="feed" data-feed-tab="foryou">
+            <span class="nav-icon">🏠</span>
+            <span class="nav-label" data-i18n="navForYou">لك (For You)</span>
+          </button>
+          <button class="nav-item" data-view="feed" data-feed-tab="following">
+            <span class="nav-icon">👥</span>
+            <span class="nav-label" data-i18n="navFollowing">أتابعهم</span>
+          </button>
+          <button class="nav-item" data-view="explore">
+            <span class="nav-icon">🧭</span>
+            <span class="nav-label" data-i18n="navExplore">استكشف</span>
+          </button>
+          <button class="nav-item" data-view="live">
+            <span class="nav-icon">📡</span>
+            <span class="nav-label" data-i18n="navLive">البث المباشر LIVE</span>
+            <span class="nav-badge live-badge" id="sidebarLiveCount">2</span>
+          </button>
+          <button class="nav-item" data-view="inbox">
+            <span class="nav-icon">💬</span>
+            <span class="nav-label" data-i18n="navInbox">صندوق الوارد</span>
+            <span class="nav-badge hidden" id="sidebarInboxBadge">0</span>
+          </button>
+          <button class="nav-item" data-view="profile" id="navProfileBtn">
+            <span class="nav-icon">👤</span>
+            <span class="nav-label" data-i18n="navProfile">ملفي الشخصي</span>
+          </button>
+          <button class="nav-item" id="btnSidebarSupport">
+            <span class="nav-icon">🎧</span>
+            <span class="nav-label" data-i18n="navSupport">خدمة العملاء</span>
+          </button>
+          <button class="nav-item" id="btnSidebarSettings">
+            <span class="nav-icon">⚙️</span>
+            <span class="nav-label" data-i18n="navSettings">الإعدادات</span>
+          </button>
+        </nav>
+
+        <!-- Live Eligibility Card -->
+        <div class="sidebar-live-status" id="sidebarLiveCard"></div>
+
+        <!-- Suggested Accounts -->
+        <div class="sidebar-section">
+          <h4 class="sidebar-heading" data-i18n="suggestedAccounts">حسابات مقترحة</h4>
+          <div id="suggestedAccountsList" class="suggested-list"></div>
+        </div>
+
+        <!-- Quick Demo Switcher -->
+        <div class="sidebar-section sidebar-demo-box">
+          <h4 class="sidebar-heading" data-i18n="quickDemoTitle">تبديل سريع للتجربة</h4>
+          <p class="demo-hint" data-i18n="quickDemoHint">جرّب شروط البث المباشر (العمر 18+ و +50 متابع):</p>
+          <div id="quickSwitcherList" class="quick-switcher"></div>
+          <button id="btnResetDemo" class="btn-text-muted" data-i18n="resetDemo">إعادة ضبط البيانات التجريبية</button>
+        </div>
+      </aside>
+
+      <!-- Main Viewport -->
+      <main class="content-area" id="contentArea">
+        <!-- VIEW 1: FEED -->
+        <section id="view-feed" class="view active">
+          <div class="feed-tabs-mobile">
+            <button class="feed-tab-btn" data-feed-tab="following" data-i18n="tabFollowing">أتابعهم</button>
+            <button class="feed-tab-btn active" data-feed-tab="foryou" data-i18n="tabForYou">لك</button>
+            <button class="feed-tab-btn" id="btnMobileGoLive" data-i18n="tabLive">LIVE</button>
+          </div>
+          <div id="feedContainer" class="feed-scroller"></div>
+          <div class="feed-nav-arrows">
+            <button id="btnPrevVideo" class="feed-arrow" title="الفيديو السابق">▲</button>
+            <button id="btnNextVideo" class="feed-arrow" title="الفيديو التالي">▼</button>
+          </div>
+        </section>
+
+        <!-- VIEW 2: EXPLORE & SEARCH -->
+        <section id="view-explore" class="view">
+          <div class="page-container">
+            <div class="explore-header">
+              <h2 data-i18n="exploreTitle">استكشف الرائج</h2>
+              <div class="category-pills" id="exploreCategories"></div>
+            </div>
+            <div id="searchResultsUsers" class="search-users-section hidden"></div>
+            <div id="exploreGrid" class="video-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: LIVE HUB -->
+        <section id="view-live" class="view">
+          <div class="page-container">
+            <div class="live-hub-banner" id="liveHubBanner"></div>
+            <h3 class="section-title" data-i18n="activeLivesHeading">بثوث مباشرة جارية الآن</h3>
+            <div id="liveStreamsGrid" class="live-grid"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: INBOX, DMs & SUPPORT -->
+        <section id="view-inbox" class="view">
+          <div class="page-container inbox-layout">
+            <div class="inbox-tabs">
+              <button class="pill-tab active" data-inbox-tab="notifications" data-i18n="notificationsTab">الإشعارات</button>
+              <button class="pill-tab" data-inbox-tab="messages" data-i18n="messagesTab">الرسائل الخاصة</button>
+              <button class="pill-tab" data-inbox-tab="support" data-i18n="supportTab">خدمة العملاء</button>
+            </div>
+            <div id="notificationsPanel" class="inbox-panel active">
+              <div class="panel-header-row">
+                <h3 data-i18n="notificationsTab">الإشعارات</h3>
+                <button id="btnMarkAllRead" class="btn-text-accent" data-i18n="markAllRead">تحديد الكل كمقروء</button>
+              </div>
+              <div id="notificationsList" class="notifications-list"></div>
+            </div>
+            <div id="messagesPanel" class="inbox-panel">
+              <div class="dm-container">
+                <div class="dm-threads" id="dmThreadsList"></div>
+                <div class="dm-chat-area" id="dmChatArea">
+                  <div class="dm-empty">اختر محادثة لبدء الدردشة</div>
+                </div>
+              </div>
+            </div>
+            <div id="inboxSupportPanel" class="inbox-panel">
+              <div id="inboxSupportContent"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: PROFILE -->
+        <section id="view-profile" class="view">
+          <div class="page-container">
+            <div id="profileHeaderCard" class="profile-header"></div>
+            <div id="profileBusinessAnalytics" class="business-analytics-card hidden"></div>
+            <div class="profile-tabs" id="profileTabs">
+              <button class="profile-tab active" data-profile-tab="videos" data-i18n="tabVideos">🎬 الفيديوهات</button>
+              <button class="profile-tab" data-profile-tab="reposts" data-i18n="tabReposts">🔁 إعادة النشر</button>
+              <button class="profile-tab" data-profile-tab="favorites" id="tabProfileFavorites" data-i18n="tabFavorites">🔖 المحفوظات</button>
+              <button class="profile-tab" data-profile-tab="likes" data-i18n="tabLikes">❤️ الإعجابات</button>
+            </div>
+            <div id="profileVideoGrid" class="video-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Mobile Bottom Nav -->
+    <nav class="mobile-bottom-nav">
+      <button class="mobile-nav-btn active" data-view="feed" data-feed-tab="foryou">
+        <span>🏠</span>
+        <small data-i18n="bottomHome">الرئيسية</small>
+      </button>
+      <button class="mobile-nav-btn" data-view="explore">
+        <span>🧭</span>
+        <small data-i18n="bottomExplore">استكشف</small>
+      </button>
+      <button class="mobile-nav-create" id="btnMobileCreate" title="إنشاء">
+        <span>＋</span>
+      </button>
+      <button class="mobile-nav-btn" data-view="inbox">
+        <span>💬</span>
+        <small data-i18n="bottomInbox">الوارد</small>
+      </button>
+      <button class="mobile-nav-btn" data-view="profile" id="mobileProfileBtn">
+        <span>👤</span>
+        <small data-i18n="bottomProfile">ملفي</small>
+      </button>
+    </nav>
+  </div>
+
+  <!-- COMMENTS DRAWER -->
+  <div id="commentsDrawer" class="drawer-overlay hidden">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h3 id="commentsCountTitle">التعليقات (0)</h3>
+        <button class="icon-close" id="btnCloseComments">✕</button>
+      </div>
+      <div id="commentsList" class="comments-list"></div>
+      <div class="comment-quick-emojis">
+        <button class="emoji-btn" data-emoji="❤️">❤️</button>
+        <button class="emoji-btn" data-emoji="😂">😂</button>
+        <button class="emoji-btn" data-emoji="🔥">🔥</button>
+        <button class="emoji-btn" data-emoji="👏">👏</button>
+        <button class="emoji-btn" data-emoji="😍">😍</button>
+        <button class="emoji-btn" data-emoji="💯">💯</button>
+      </div>
+      <form id="commentForm" class="comment-input-bar">
+        <div id="replyingToBanner" class="reply-banner hidden">
+          <span id="replyingToText"></span>
+          <button type="button" id="btnCancelReply">✕</button>
+        </div>
+        <div class="comment-input-row">
+          <input type="text" id="commentInput" data-i18n-placeholder="commentPlaceholder" placeholder="أضف تعليقاً..." required maxlength="300" />
+          <button type="submit" class="btn-primary-sm" data-i18n="publishBtn">نشر</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CREATE / UPLOAD / DUET MODAL -->
+  <div id="createModal" class="modal-overlay hidden">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="createModalTitle">إنشاء فيديو جديد على لوبا</h3>
+        <button class="icon-close" id="btnCloseCreateModal">✕</button>
+      </div>
+      <div class="modal-body create-body">
+        <div class="create-source-tabs">
+          <button class="pill-tab active" data-create-mode="upload">📁 رفع فيديو</button>
+          <button class="pill-tab" data-create-mode="record">🎥 تصوير بالكاميرا</button>
+          <button class="pill-tab" data-create-mode="studio">✨ استوديو فيديو إبداعي</button>
+        </div>
+
+        <div class="create-grid">
+          <div class="create-preview-col">
+            <div class="preview-phone-frame" id="createPreviewFrame">
+              <video id="createVideoPreview" class="hidden" playsinline loop muted></video>
+              <video id="duetOriginalPreview" class="duet-orig-video hidden" playsinline loop muted></video>
+              <canvas id="studioPreviewCanvas" width="360" height="640" class="hidden"></canvas>
+              <div id="uploadDropZone" class="upload-dropzone">
+                <span class="drop-icon">☁️</span>
+                <p>اسحب الفيديو هنا أو اضغط للاختيار</p>
+                <small>MP4, WebM, MOV</small>
+                <input type="file" id="videoFileInput" accept="video/*" class="hidden" />
+                <button type="button" id="btnPickVideoFile" class="btn-primary-sm">اختيار ملف فيديو</button>
+              </div>
+              <div id="recordControlsOverlay" class="record-controls hidden">
+                <button type="button" id="btnStartRecord" class="btn-record">● بدء التصوير</button>
+                <button type="button" id="btnStopRecord" class="btn-stop-record hidden">■ إيقاف (<span id="recordTimer">00:00</span>)</button>
+              </div>
+            </div>
+            <div class="filter-strip">
+              <label>الفلتر:</label>
+              <select id="videoFilterSelect">
+                <option value="none">عادي</option>
+                <option value="saturate(1.4) contrast(1.1)">حيوي</option>
+                <option value="sepia(0.45) contrast(1.05)">دافئ</option>
+                <option value="hue-rotate(190deg) saturate(1.3)">نيون</option>
+                <option value="grayscale(1) contrast(1.2)">أبيض وأسود</option>
+                <option value="brightness(1.1) contrast(1.15) saturate(1.2)">سينمائي</option>
+              </select>
+            </div>
+          </div>
+
+          <form id="publishVideoForm" class="create-form-col">
+            <div id="duetBadgeNotice" class="duet-notice hidden"></div>
+            <div class="form-group">
+              <label>الوصف والهاشتاجات</label>
+              <textarea id="videoCaptionInput" rows="3" placeholder="اكتب وصفاً جذاباً مع #Loopa ..." required maxlength="250"></textarea>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>التصنيف</label>
+                <select id="videoCategorySelect">
+                  <option value="ترفيه">ترفيه</option>
+                  <option value="تقنية">تقنية</option>
+                  <option value="طبخ">طبخ</option>
+                  <option value="رياضة">رياضة</option>
+                  <option value="موسيقى">موسيقى</option>
+                  <option value="سفر">سفر</option>
+                  <option value="تعليم">تعليم</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>الصوت / الموسيقى</label>
+                <select id="videoSoundSelect">
+                  <option value="Original Sound - Loopa">Original Sound - Loopa</option>
+                  <option value="إيقاع لوبا صيفي - DJ Loopa">إيقاع لوبا صيفي - DJ Loopa</option>
+                  <option value="موسيقى لو-فاي هادئة">موسيقى لو-فاي هادئة</option>
+                  <option value="حماس التحديات - Remix">حماس التحديات - Remix</option>
+                  <option value="أوتار شرقية عصرية">أوتار شرقية عصرية</option>
+                </select>
+              </div>
+            </div>
+            <div id="studioThemeGroup" class="form-group hidden">
+              <div class="form-row-2">
+                <div>
+                  <label>خلفية الاستوديو المتحركة</label>
+                  <select id="studioThemeSelect">
+                    <option value="neon">أضواء لوبا</option>
+                    <option value="sunset">غروب سينمائي</option>
+                    <option value="matrix">شيفرة تقنية</option>
+                    <option value="aurora">أضواء الشفق</option>
+                  </select>
+                </div>
+                <div>
+                  <label>مدة الفيديو الافتراضية</label>
+                  <select id="studioDurationSelect">
+                    <option value="18">قصير (0:18)</option>
+                    <option value="240">طويل +3 دقائق (4:00) — يظهر زر القلب</option>
+                    <option value="720">طويل +10 دقائق (12:00) — عمودي تلقائي</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label>الخصوصية</label>
+                <select id="videoPrivacySelect">
+                  <option value="public">الجميع</option>
+                  <option value="friends">المتابعون فقط</option>
+                  <option value="private">أنا فقط</option>
+                </select>
+              </div>
+              <div class="form-group checkbox-group">
+                <label><input type="checkbox" id="allowCommentsCheck" checked /> السماح بالتعليقات</label>
+                <label><input type="checkbox" id="allowDuetCheck" checked /> السماح بالدويتو</label>
+              </div>
+            </div>
+            <button type="submit" class="btn-primary-full">نشر الفيديو الآن</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIVE STREAM MODAL -->
+  <div id="liveModal" class="modal-overlay hidden">
+    <div class="modal-card modal-live">
+      <button class="icon-close live-close-btn" id="btnCloseLiveModal">✕</button>
+      <div id="liveModalContent" class="live-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- AUTH / MANDATORY REGISTRATION MODAL -->
+  <div id="authModal" class="modal-overlay hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3 data-i18n="authModalTitle">الحساب والتسجيل في لوبا</h3>
+        <button class="icon-close" id="btnCloseAuthModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-tabs">
+          <button class="pill-tab active" data-auth-tab="switch" data-i18n="switchTab">تبديل الحسابات</button>
+          <button class="pill-tab" data-auth-tab="login" data-i18n="loginTab">تسجيل الدخول</button>
+          <button class="pill-tab" data-auth-tab="register" data-i18n="registerTab">إنشاء حساب (بموافقة الإدارة)</button>
+        </div>
+
+        <div id="authTabSwitch" class="auth-panel active">
+          <p class="muted-text">اختر حساباً معتمداً لتجربة المزايا (حساب بالغ +50 متابع، حساب بالغ 49 متابع، وحساب قاصر 16 سنة):</p>
+          <div id="authAccountCards" class="auth-accounts-list"></div>
+        </div>
+
+        <form id="loginForm" class="auth-panel">
+          <div class="form-group">
+            <label>اسم المستخدم أو البريد الإلكتروني</label>
+            <input type="text" id="loginUsername" placeholder="sara_creator أو sara@loopa.app" required />
+          </div>
+          <div class="form-group">
+            <label>كلمة المرور</label>
+            <input type="password" id="loginPassword" placeholder="123456" required />
+          </div>
+          <button type="submit" class="btn-primary-full">تسجيل الدخول</button>
+        </form>
+
+        <form id="registerForm" class="auth-panel">
+          <div class="info-alert" data-i18n="registerNote">
+            التسجيل يتطلب موافقة الإدارة: يذهب طلبك لقسم الطلبات المعلقة للمراجعة.
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>الاسم الكامل *</label>
+              <input type="text" id="regFullName" placeholder="الاسم الثلاثي الكامل" required maxlength="50" />
+            </div>
+            <div class="form-group">
+              <label>اسم المستخدم (بدون @) *</label>
+              <input type="text" id="regUsername" placeholder="loopa_user" required pattern="[a-zA-Z0-9_]{3,20}" />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>رقم الهاتف *</label>
+              <input type="tel" id="regPhone" placeholder="+966501234567" required />
+            </div>
+            <div class="form-group">
+              <label>البريد الإلكتروني *</label>
+              <input type="email" id="regEmail" placeholder="name@example.com" required />
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label>تاريخ الميلاد *</label>
+              <input type="date" id="regBirthDate" required />
+            </div>
+            <div class="form-group">
+              <label>العمر المحسوب / نوع الحساب</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <span id="regCalculatedAgeBadge" class="age-pill">-- سنة</span>
+                <select id="regAccountType" style="flex:1;">
+                  <option value="personal">حساب عادي</option>
+                  <option value="business">حساب تجاري</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>كلمة السر *</label>
+            <input type="password" id="regPassword" placeholder="6 أحرف على الأقل" required minlength="4" />
+          </div>
+          <div class="form-group">
+            <label>نبذة مختصرة</label>
+            <input type="text" id="regBio" placeholder="صانع محتوى على لوبا LOOPA" maxlength="100" />
+          </div>
+          <button type="submit" class="btn-primary-full">إرسال طلب التسجيل للموافقة</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL (Theme, World Languages, Account Type, Verification) -->
+  <div id="settingsModal" class="modal-overlay hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">الإعدادات والتخصيص</h3>
+        <button class="icon-close" id="btnCloseSettings">✕</button>
+      </div>
+      <div class="modal-body" id="settingsModalBody"></div>
+    </div>
+  </div>
+
+  <!-- BLUE VERIFICATION REQUEST MODAL -->
+  <div id="verificationRequestModal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>طلب التوثيق بالعلامة الزرقاء ✓</h3>
+        <button class="icon-close" id="btnCloseVerifModal">✕</button>
+      </div>
+      <form id="verificationRequestForm" class="modal-body">
+        <p class="muted-text" style="margin-bottom:12px;">
+          تُمنح العلامة الزرقاء لأصحاب <strong>الحسابات التجارية</strong> ذوي المحتوى المتخصص في مجال واحد واضح وليس عشوائياً.
+        </p>
+        <div class="form-group">
+          <label>مجال التخصص الواحد *</label>
+          <input type="text" id="verifNicheInput" placeholder="مثال: التصميم الجرافيكي، التقنية، الطبخ..." required maxlength="60" />
+        </div>
+        <div class="form-group">
+          <label>لماذا يستحق حسابك التوثيق؟ *</label>
+          <textarea id="verifReasonInput" rows="3" placeholder="اشرح تخصص محتواك..." required maxlength="250"></textarea>
+        </div>
+        <button type="submit" class="btn-primary-full">إرسال طلب التوثيق</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- CUSTOMER SUPPORT MODAL -->
+  <div id="supportModal" class="modal-overlay hidden">
+    <div class="modal-card modal-md">
+      <div class="modal-header">
+        <h3 data-i18n="supportTitle">خدمة العملاء / تواصل معنا</h3>
+        <button class="icon-close" id="btnCloseSupportModal">✕</button>
+      </div>
+      <div class="modal-body" id="supportModalBody"></div>
+    </div>
+  </div>
+
+  <!-- EDIT PROFILE MODAL -->
+  <div id="editProfileModal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 data-i18n="editProfile">تعديل الملف الشخصي</h3>
+        <button class="icon-close" id="btnCloseEditProfile">✕</button>
+      </div>
+      <form id="editProfileForm" class="modal-body">
+        <div class="form-group">
+          <label>الاسم الظاهر</label>
+          <input type="text" id="editDisplayName" required maxlength="30" />
+        </div>
+        <div class="form-group">
+          <label>النبذة (Bio)</label>
+          <textarea id="editBio" rows="3" maxlength="120"></textarea>
+        </div>
+        <div class="form-group">
+          <label>لون الأفاتار</label>
+          <input type="color" id="editAvatarColor" value="#fe2c55" />
+        </div>
+        <button type="submit" class="btn-primary-full">حفظ التغييرات</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOLLOWERS / FOLLOWING LIST MODAL -->
+  <div id="usersListModal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3 id="usersListTitle">المتابعون</h3>
+        <button class="icon-close" id="btnCloseUsersList">✕</button>
+      </div>
+      <div id="usersListBody" class="modal-body users-list-body"></div>
+    </div>
+  </div>
+
+  <!-- SHARE / EXTERNAL SHARE MODAL -->
+  <div id="shareModal" class="modal-overlay hidden">
+    <div class="modal-card modal-sm">
+      <div class="modal-header">
+        <h3>مشاركة وخيارات الفيديو</h3>
+        <button class="icon-close" id="btnCloseShareModal">✕</button>
+      </div>
+      <div class="modal-body share-options-body" id="shareModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script defer src="js/i18n.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/videoEngine.js"></script>
+  <script defer src="js/live.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
